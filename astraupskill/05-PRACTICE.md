@@ -1,0 +1,11 @@
+# Graduated practice
+
+For every exercise, include the observable evidence a reviewer could inspect: generated reference, queue repository calls, ticket repository calls, thrown error message or code, and whether SLA calculation ran. A correct answer should distinguish a format assertion from a persistence assertion. If you propose a change, state which file would change and which existing boundary it preserves. These requirements keep the exercises tied to the actual zz2 codebase and make them suitable for a code review conversation rather than a vocabulary quiz.
+
+Exercise 1, code reading: trace `createTicket` from actor permission to repository call. Name the exact inputs used by `assertQueueAccess`, the queue property required by SLA calculation, and the field whose value comes from `generateTicketReference`.
+
+Exercise 2, prediction: inject UUIDs `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` and `bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb`. Predict both stored references, their lengths, and whether the repository receives two records. Explain why the UUID version and variant digits remain valid hexadecimal characters after normalization.
+
+Exercise 3, debugging: a test sees `SUP-ABCDEF1234567890ABCDEF1234567890` but expects a 32-character suffix. Count the characters after `SUP-`, then inspect whether the prefix was included in the count. Exercise 4, authorization: give an agent an empty `queueIds` array and a valid queue object. Predict the error and repository write count. Exercise 5, design: propose a database integration test for the unique `reference` field and state what it would prove that the VM test cannot.
+
+Exercise 6, scope review: a teammate proposes adding retries after every unique violation. List the missing decisions: how to identify only reference collisions, how many attempts to make, what error to return after exhaustion, and whether retries affect idempotency. Exercise 7, API semantics: explain why a fresh UUID on a network retry can create two tickets and why this patch does not solve that. Grade answers on exact source tracing, format arithmetic, authorization boundaries, database evidence, and honest limits. Record each prediction before running the actual command so the trace can correct assumptions.

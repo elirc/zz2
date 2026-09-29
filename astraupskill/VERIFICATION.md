@@ -1,0 +1,13 @@
+# Verification record
+
+The verification command is intentionally dependency-light so it can run in the staged project without installing the full application. It still loads the original TypeScript service bytes and executes the real class, rather than a copied reference formatter. The queue and repository doubles are explicit test contracts: they make authorization and persistence calls observable while keeping the check deterministic. The injected UUID queue also means a failure can be reproduced with the same two values on every run.
+
+The executed check is `node --experimental-vm-modules --test tests/ticket-reference.test.mjs` from the staged zz2 directory. It passed 2/2 against the actual [`TicketService`](../src/server/modules/tickets/service.ts): two injected UUIDs produce distinct `SUP-` references matching the 32-character uppercase hexadecimal contract, and an actor without queue visibility is rejected before repository writes. The test uses the project-local [`load-typescript.mjs`](../tests/helpers/load-typescript.mjs), deterministic UUID injection, a real service instance, and explicit repository and queue doubles.
+
+The exact prior implementation is preserved in [`service.ts.original.txt`](snapshots/src__server__modules__tickets__service.ts.original.txt). The course links the changed service, runtime test, snapshot, and loader so a reviewer can reproduce the trace without an external workspace dependency. The staged source was not typechecked with the full project toolchain, and the native Vitest suite was not used for this check. No HTTP integration or live Prisma database run was performed. The Prisma unique constraint on `reference` therefore remains a follow-up integration boundary, as does retry/idempotency behavior for duplicate client submissions.
+
+The evidence supports collision-resistant reference construction and queue authorization ordering. It does not claim mathematical uniqueness, idempotency, database error retry, or end-to-end API behavior. Those limits are intentional: the change is a small generator replacement, while the surrounding contracts remain visible for a future design decision. Review the source diff against the snapshot and inspect the two runtime assertions before treating the handoff as complete.
+
+## Astra execution evidence
+
+Astra independently ran the focused production-source suite: 2 tests passed, zero failed and zero skipped. Read the [captured output](evidence/astra-crud-b01-identifiers.log) and [exact command and limits](evidence/results.json). Earlier check records remain preserved in the workspace.
