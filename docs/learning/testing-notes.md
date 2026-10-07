@@ -32,3 +32,22 @@ These protect the highest-risk backend rules with minimal setup cost. A stronger
 - early tests should anchor behavior-heavy backend rules
 - fake repositories are useful for service-level tests, but they do not replace persistence tests
 - once async jobs and attachments land, the test pyramid needs another layer
+
+## Test inventory with line references
+
+- `src/server/modules/tickets/workflow.test.ts:7-24`: four workflow cases.
+- `src/server/modules/shared/sla-engine.test.ts:20-48`: at-risk and paused.
+- `src/server/modules/tickets/service.test.ts:131-178`: agent queue change rejected; first public reply recorded; unique references.
+- `tests/ticket-reference.test.mjs:22-44`: reference format and queue-authorization-before-write, run with `node --test` (see `docs/architecture/testing-strategy.md`).
+
+## Behaviors no test covers yet (all confirmed in code)
+
+- The list `queueId` override (`src/server/repositories/prisma/prisma-ticket-repository.ts:118-119`).
+- Escalation creation without `tickets:escalate` on an already-escalated ticket (`src/server/modules/tickets/service.ts:116-121`, `:244-251`).
+- `escalatedAt`/`resolvedAt` being reset by unrelated edits (`service.ts:218-220`).
+- Retroactive SLA deadlines after a priority change (`src/server/modules/shared/sla-engine.ts:86-93`).
+
+## Exercises
+
+1. **Goal:** add one test per uncovered behavior. **Check:** write four failing tests (one per bullet above) using the existing fakes where possible; each should fail on today's code for the reason named.
+2. **Goal:** make the fakes honest. **Check:** change `FakeTicketRepository.updateTicket` to apply `record.changes` to its stored ticket and return it; the existing three service tests should still pass.

@@ -30,3 +30,20 @@ The first build slices optimize for:
 - service-layer backend design
 - auditability
 - incremental feature delivery in PR-sized chunks
+
+## What the code looks like today
+
+- 10 REST route files under `src/app/api` (auth login/logout/session, dashboard, lookups, queues, tickets list/create, ticket detail/update, comments, uploads).
+- Services wired once in `src/server/app-services.ts:11-19`; each service receives repository interfaces, which is what lets `src/server/modules/tickets/service.test.ts` run with fakes.
+- Every route wraps its body in `withRouteHandler` (`src/server/api/route-helpers.ts:6-40`) and resolves the user before parsing input.
+
+## Confirmed findings to read about first
+
+- Hard-coded fallback JWT secret (`src/lib/env.ts:1`, `:8`) — `auth-permissions.md`.
+- Client `queueId` filter overrides membership scope in ticket lists (`src/server/repositories/prisma/prisma-ticket-repository.ts:118-119`) — `auth-permissions.md`.
+- Escalation rows created without `tickets:escalate` when a ticket is already escalated (`src/server/modules/tickets/service.ts:116-121`, `:244-251`) — `auth-permissions.md`.
+- SLA deadlines recomputed from `createdAt` on every change; pauses not accumulated (`src/server/modules/shared/sla-engine.ts:84-105`) — `queue-and-sla-design.md`.
+
+## Exercise
+
+**Goal:** verify the reading order still fits. **Check:** after reading the nine docs above, list every source file they cite; you should have touched `permissions.ts`, `service.ts`, `workflow.ts`, `sla-engine.ts`, `prisma-ticket-repository.ts`, `session.ts`, `current-user.ts` and `route-helpers.ts` at least once.

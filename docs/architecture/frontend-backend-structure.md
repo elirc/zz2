@@ -40,3 +40,14 @@
 - `src/server/repositories/prisma/*`: Prisma-backed persistence adapters
 - `src/server/auth/*`: session and current-user helpers
 - `src/server/policies/*`: explicit permission rules
+
+## Checking the structure against the code
+
+- `src/types` does not exist; shared types live in `src/server/domain/support.ts` (`:3-211`) and are imported by both client features and server modules.
+- `src/features/*` contains client screens only (`dashboard-overview.tsx`, `queue-overview.tsx`, `tickets-screen.tsx`, `ticket-detail-screen.tsx`); there are no server entry points under `features`.
+- The `(app)` route group (`src/app/(app)/layout.tsx`) holds the authenticated pages; `src/app/login/page.tsx` is outside it.
+- Server code that a client component imports must stay free of Node-only modules; `src/server/domain/support.ts` imports only `zod`, which is why it is safe to share.
+
+## Exercise
+
+**Goal:** confirm the boundary. **Check:** grep `src/features` and `src/components` for imports from `@/server/`; every hit should be `@/server/domain/support` (types and enums), never a service, repository or Prisma module.
